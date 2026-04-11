@@ -1,0 +1,166 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+enum Role {
+  ADMIN
+  TEACHER
+  STUDENT
+  PARENT
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+}
+
+enum MaterialType {
+  PDF
+  VIDEO
+  PPT
+  DOC
+  LINK
+}
+
+model User {
+  id             String           @id @default(cuid())
+  name           String
+  email          String           @unique
+  passwordHash   String
+  role           Role
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  studentProfile StudentProfile?
+  teacherProfile TeacherProfile?
+  parentLinks    ParentStudent[]  @relation("ParentLinks")
+  quizAttempts   QuizAttempt[]
+  uploaded       Material[]       @relation("UploadedBy")
+}
+
+model StudentProfile {
+  id           String        @id @default(cuid())
+  userId       String        @unique
+  grade        String
+  section      String?
+  attendance   Int           @default(0)
+  averageScore Float         @default(0)
+  streakDays   Int           @default(0)
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  enrollments  Enrollment[]
+  attendanceLog Attendance[]
+  parentLinks  ParentStudent[] @relation("StudentLinks")
+}
+
+model TeacherProfile {
+  id          String      @id @default(cuid())
+  userId      String      @unique
+  department  String
+  designation String?
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  classes     ClassRoom[]
+  quizzes     Quiz[]
+}
+
+model ParentStudent {
+  id        String         @id @default(cuid())
+  parentId  String
+  studentId String
+  parent    User           @relation("ParentLinks", fields: [parentId], references: [id], onDelete: Cascade)
+  student   StudentProfile @relation("StudentLinks", fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([parentId, studentId])
+}
+
+model ClassRoom {
+  id          String       @id @default(cuid())
+  title       String
+  subject     String
+  grade       String
+  schedule    String
+  teacherId   String
+  isLive      Boolean      @default(false)
+  teacher     TeacherProfile @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  enrollments Enrollment[]
+  materials   Material[]
+  quizzes     Quiz[]
+  attendance  Attendance[]
+  createdAt   DateTime     @default(now())
+}
+
+model Enrollment {
+  id         String         @id @default(cuid())
+  classId    String
+  studentId  String
+  classRoom  ClassRoom      @relation(fields: [classId], references: [id], onDelete: Cascade)
+  student    StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([classId, studentId])
+}
+
+model Material {
+  id          String       @id @default(cuid())
+  title       String
+  description String?
+  type        MaterialType
+  url         String
+  sizeLabel   String?
+  classId     String
+  uploadedById String
+  createdAt   DateTime     @default(now())
+  classRoom   ClassRoom    @relation(fields: [classId], references: [id], onDelete: Cascade)
+  uploadedBy  User         @relation("UploadedBy", fields: [uploadedById], references: [id], onDelete: Cascade)
+}
+
+model Quiz {
+  id          String         @id @default(cuid())
+  title       String
+  subject     String
+  classId     String
+  teacherId   String
+  totalMarks  Int            @default(10)
+  published   Boolean        @default(true)
+  createdAt   DateTime       @default(now())
+  classRoom   ClassRoom      @relation(fields: [classId], references: [id], onDelete: Cascade)
+  teacher     TeacherProfile @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  questions   QuizQuestion[]
+  attempts    QuizAttempt[]
+}
+
+model QuizQuestion {
+  id          String       @id @default(cuid())
+  quizId      String
+  question    String
+  optionA     String
+  optionB     String
+  optionC     String
+  optionD     String
+  answer      String
+  marks       Int          @default(1)
+  quiz        Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+}
+
+model QuizAttempt {
+  id          String      @id @default(cuid())
+  quizId       String
+  userId       String
+  score        Float
+  submittedAt  DateTime    @default(now())
+  quiz         Quiz        @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Attendance {
+  id          String           @id @default(cuid())
+  classId      String
+  studentId    String
+  date         DateTime         @default(now())
+  status       AttendanceStatus
+  classRoom    ClassRoom        @relation(fields: [classId], references: [id], onDelete: Cascade)
+  student      StudentProfile   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+}
