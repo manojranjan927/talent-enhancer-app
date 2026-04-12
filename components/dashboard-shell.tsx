@@ -121,20 +121,20 @@ export function DashboardShell({
 
       <div className="fixed bottom-4 left-1/2 z-30 w-[calc(100%-24px)] max-w-md -translate-x-1/2 rounded-3xl border border-zinc-200 bg-white/95 p-2 shadow-2xl backdrop-blur xl:hidden">
         <div className="grid grid-cols-4 gap-2">
-          <Link href="/dashboard" className="flex flex-col items-center justify-center gap-1 rounded-2xl px-2 py-2 text-xs text-zinc-500">
+          <Link href="/dashboard" className="flex flex-col items-center justify-center gap-1 rounded-2xl px-2 py-2 text-xs text-zinc-500 hover:bg-zinc-100">
             <Home className="h-5 w-5" />
-            <span>Home</span>
+            <span>{nav[0]?.label ?? "Home"}</span>
           </Link>
-          <Link href={nav[1]?.href ?? "/dashboard"} className="flex flex-col items-center justify-center gap-1 rounded-2xl px-2 py-2 text-xs text-zinc-500">
+          <Link href={nav[1]?.href ?? "/dashboard"} className="flex flex-col items-center justify-center gap-1 rounded-2xl px-2 py-2 text-xs text-zinc-500 hover:bg-zinc-100">
             <BookOpen className="h-5 w-5" />
             <span>{nav[1]?.label ?? "Nav"}</span>
           </Link>
-          <Link href={nav[nav.length - 1]?.href ?? "/dashboard"} className="flex flex-col items-center justify-center gap-1 rounded-2xl px-2 py-2 text-xs text-zinc-500">
+          <Link href={nav[nav.length - 1]?.href ?? "/dashboard"} className="flex flex-col items-center justify-center gap-1 rounded-2xl px-2 py-2 text-xs text-zinc-500 hover:bg-zinc-100">
             <Settings className="h-5 w-5" />
             <span>{nav[nav.length - 1]?.label ?? "Settings"}</span>
           </Link>
           <form action="/api/auth/logout" method="post" className="contents">
-            <button className="flex flex-col items-center justify-center gap-1 rounded-2xl px-2 py-2 text-xs text-zinc-500">
+            <button className="flex flex-col items-center justify-center gap-1 rounded-2xl px-2 py-2 text-xs text-zinc-500 hover:bg-zinc-100">
               <LogOut className="h-5 w-5" />
               <span>Logout</span>
             </button>
