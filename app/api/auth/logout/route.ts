@@ -1,15 +1,21 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { clearSessionCookie } from "@/lib/auth";
 
-async function handleLogout() {
+async function handleLogout(request: NextRequest) {
   await clearSessionCookie();
-  return NextResponse.redirect(new URL("/login", process.env.NEXT_PUBLIC_BASE_URL ?? "http://localhost:3000"));
+  
+  // Get the base URL from the request
+  const baseUrl = request.headers.get("x-forwarded-proto") && request.headers.get("x-forwarded-host")
+    ? `${request.headers.get("x-forwarded-proto")}://${request.headers.get("x-forwarded-host")}`
+    : new URL(request.url).origin;
+  
+  return NextResponse.redirect(new URL("/login", baseUrl));
 }
 
-export async function POST() {
-  return handleLogout();
+export async function POST(request: NextRequest) {
+  return handleLogout(request);
 }
 
-export async function GET() {
-  return handleLogout();
+export async function GET(request: NextRequest) {
+  return handleLogout(request);
 }
