@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { BookOpen, Home, LogOut, Settings, Shield, Upload, UserRound, Users, GraduationCap } from "lucide-react";
+import { BookOpen, Home, LogOut, Settings, Shield, Upload, UserRound, Users, GraduationCap, ChevronDown, Lock } from "lucide-react";
 import clsx from "clsx";
 import type { Role } from "@prisma/client";
 import { Brand } from "@/components/brand";
@@ -59,6 +59,7 @@ export function DashboardShell({
 }) {
   const nav = useMemo(() => roleNav[role], [role]);
   const [online, setOnline] = useState(true);
+  const [showMenu, setShowMenu] = useState(false);
 
   return (
     <div className="space-y-5">
@@ -88,9 +89,36 @@ export function DashboardShell({
             >
               {online ? "Online" : "Offline"}
             </button>
-            <div className="flex items-center gap-2 rounded-2xl border border-zinc-200 px-3 py-2">
-              {roleIcon(role)}
-              <div className="text-sm font-medium">{userName}</div>
+            <div className="relative">
+              <button
+                onClick={() => setShowMenu(!showMenu)}
+                className="flex items-center gap-2 rounded-2xl border border-zinc-200 px-3 py-2 hover:bg-zinc-50 transition"
+              >
+                {roleIcon(role)}
+                <div className="text-sm font-medium">{userName}</div>
+                <ChevronDown className="h-4 w-4" />
+              </button>
+              
+              {showMenu && (
+                <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-zinc-200 bg-white shadow-xl z-50">
+                  <button
+                    onClick={() => {
+                      window.location.href = "/forgot-password";
+                      setShowMenu(false);
+                    }}
+                    className="w-full flex items-center gap-3 px-4 py-3 text-sm text-zinc-700 hover:bg-zinc-50 border-b border-zinc-100"
+                  >
+                    <Lock className="h-4 w-4" />
+                    <span>Change Password</span>
+                  </button>
+                  <form action="/api/auth/logout" method="post" className="contents">
+                    <button className="w-full flex items-center gap-3 px-4 py-3 text-sm text-rose-700 hover:bg-rose-50 rounded-b-2xl">
+                      <LogOut className="h-4 w-4" />
+                      <span>Logout</span>
+                    </button>
+                  </form>
+                </div>
+              )}
             </div>
           </div>
         </div>
