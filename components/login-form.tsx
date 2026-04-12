@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff } from "lucide-react";
 
 const demoAccounts = [
   { role: "Admin", email: "admin@talentenhancer.in", password: "admin@12345" },
@@ -57,24 +56,23 @@ export function LoginForm() {
           />
         </div>
         <div>
-          <label className="mb-2 block text-sm font-medium text-zinc-700">Password</label>
-          <div className="relative">
-            <input
-              className="w-full rounded-2xl border border-zinc-200 px-4 py-3 outline-none ring-0 transition focus:border-brand-400 pr-10"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              type={showPassword ? "text" : "password"}
-              required
-            />
+          <label className="mb-2 flex items-center justify-between text-sm font-medium text-zinc-700">
+            <span>Password</span>
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-700"
-              tabIndex={-1}
+              className="text-xs text-brand-600 hover:text-brand-700 font-normal"
             >
-              {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+              {showPassword ? "Hide" : "Show"}
             </button>
-          </div>
+          </label>
+          <input
+            className="w-full rounded-2xl border border-zinc-200 px-4 py-3 outline-none ring-0 transition focus:border-brand-400"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            type={showPassword ? "text" : "password"}
+            required
+          />
           <div className="mt-2 text-right">
             <a href="/forgot-password" className="text-sm text-brand-600 hover:text-brand-700 transition">
               Forgot password?
