@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Eye, EyeOff } from "lucide-react";
 
 export function ForgotPasswordForm() {
   const [email, setEmail] = useState("");
@@ -16,21 +17,43 @@ export function ForgotPasswordForm() {
     setError("");
     setMessage("");
 
-    // In production, this would send a real password reset email
-    // For now, we'll show a placeholder message
-    
-    if (!email.trim()) {
-      setError("Please enter a valid email");
-      setLoading(false);
-      return;
-    }
+    try {
+      const response = await fetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email })
+      });
 
-    // Simulate sending reset email
-    setMessage("If an account exists with this email, you'll receive a password reset link shortly.");
-    
-    setTimeout(() => {
-      router.push("/login");
-    }, 3000);
+      const data = await response.json();
+
+      if (!response.ok) {
+        setError(data.message || "Failed to process request");
+        setLoading(false);
+        return;
+      }
+
+      setMessage("Check your email for password reset instructions!");
+      setEmail("");
+
+      // If in demo mode, show reset link
+      if (data.resetLink) {
+        setMessage(
+          <>
+            <div>Reset link generated:</div>
+            <a href={data.resetLink} className="text-brand-600 underline break-all text-xs">
+              {data.resetLink}
+            </a>
+          </>
+        );
+      }
+
+      setTimeout(() => {
+        router.push("/login");
+      }, 5000);
+    } catch (err: any) {
+      setError(err.message || "An error occurred");
+    }
+    setLoading(false);
   }
 
   return (
@@ -48,7 +71,11 @@ export function ForgotPasswordForm() {
           />
         </div>
         {error ? <div className="rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</div> : null}
-        {message ? <div className="rounded-2xl bg-green-50 px-4 py-3 text-sm text-green-700">{message}</div> : null}
+        {message ? (
+          <div className="rounded-2xl bg-green-50 px-4 py-3 text-sm text-green-700">
+            {typeof message === "string" ? message : message}
+          </div>
+        ) : null}
         <button
           disabled={loading}
           className="w-full rounded-2xl bg-brand-600 px-4 py-3 font-semibold text-white transition hover:bg-brand-700 disabled:opacity-60"
