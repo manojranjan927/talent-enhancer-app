@@ -103,7 +103,17 @@ export function DashboardShell({
                 <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-zinc-200 bg-white shadow-xl z-50">
                   <button
                     onClick={() => {
-                      window.location.href = "/forgot-password";
+                      window.location.href = "/dashboard/profile";
+                      setShowMenu(false);
+                    }}
+                    className="w-full flex items-center gap-3 px-4 py-3 text-sm text-zinc-700 hover:bg-zinc-50 border-b border-zinc-100"
+                  >
+                    <UserRound className="h-4 w-4" />
+                    <span>Profile</span>
+                  </button>
+                  <button
+                    onClick={() => {
+                      window.location.href = "/dashboard/change-password";
                       setShowMenu(false);
                     }}
                     className="w-full flex items-center gap-3 px-4 py-3 text-sm text-zinc-700 hover:bg-zinc-50 border-b border-zinc-100"
