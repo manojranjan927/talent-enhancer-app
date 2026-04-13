@@ -8,3 +8,5 @@ build
 dev.db
 dev.db-journal
 .DS_Store
+
+.vercel
